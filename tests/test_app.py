@@ -32,9 +32,9 @@ def shown(app):
     return int(app.metric[0].value.rstrip("%"))
 
 
-def test_loads_with_prediction_and_placeholder_label(app):
+def test_loads_with_prediction_and_no_placeholder_label(app):
     assert 0 <= shown(app) <= 100
-    assert "Placeholder model" in app.warning[0].value
+    assert not app.warning
 
 
 def test_longer_contract_and_tenure_lower_the_prediction(app):
