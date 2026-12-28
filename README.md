@@ -19,6 +19,16 @@ streamlit run streamlit_app.py
 
 Tests: `pip install -r requirements-dev.txt`, then `python -m pytest`.
 
+## Explore the data
+
+[`notebooks/eda.ipynb`](notebooks/eda.ipynb) covers data quality, the churn rate and which
+customers leave most, with a summary at the top. GitHub shows it with its charts. To run it:
+
+```
+pip install -r requirements-notebook.txt
+jupyter lab notebooks/eda.ipynb
+```
+
 ## Deploy to Streamlit Community Cloud
 
 1. Put this folder in a GitHub repository, including `model/`. It can be the whole
