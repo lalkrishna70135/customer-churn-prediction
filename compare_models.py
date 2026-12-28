@@ -44,7 +44,7 @@ WEIGHTS = {"none": None, "balanced": "balanced"}
 
 
 def split_data():
-    """The same 80/20 split as the placeholder model, so scores are comparable."""
+    """The project's fixed 80/20 stratified split. The 20% is only for train_final.py."""
     X, y = load_data(HERE / "data" / "telco_churn.csv")
     X = X[input_columns()]
     return train_test_split(X, y, test_size=0.2, stratify=y, random_state=SEED)
