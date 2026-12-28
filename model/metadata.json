@@ -1,0 +1,33 @@
+{
+  "name": "Placeholder logistic regression",
+  "is_placeholder": true,
+  "inputs": [
+    "gender",
+    "SeniorCitizen",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod",
+    "tenure"
+  ],
+  "sklearn_version": "1.10.0",
+  "train_rows": 5634,
+  "test_rows": 1409,
+  "average_churn_rate": 0.2654,
+  "test_metrics": {
+    "roc_auc": 0.839,
+    "pr_auc": 0.63,
+    "brier": 0.139,
+    "baseline_brier": 0.195
+  }
+}
