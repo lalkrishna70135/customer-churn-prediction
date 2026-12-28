@@ -3,8 +3,8 @@
 A Streamlit app that takes a customer's details and shows the predicted churn
 probability and the main factors behind it.
 
-**The model in `model/` is a placeholder**: a logistic regression that shows the app
-working until the model comparison picks a winner.
+The model is a logistic regression, picked by cross-validation against a random forest
+and gradient boosting. See [Model comparison](#model-comparison).
 
 ## Run it
 
@@ -75,9 +75,54 @@ gain as slightly optimistic.
 `MonthlyCharges` is off by default (`include_charges=True` adds it) and brought no gain.
 `TotalCharges` is not used, because the app can only estimate it.
 
-## Swap in the final model
+## Model comparison
 
-Replace three files in `model/`. The app code should not need to change.
+`python compare_models.py` compares the models on the 5,634 training rows only (about
+90 seconds on 4 cores). Each score is the mean of 10 outer folds (5-fold, repeated
+twice). Settings and thresholds are tuned inside each fold's training part.
+
+| Model | PR AUC | ROC AUC | Brier | F1 at 0.5 | F1 at tuned threshold |
+|---|---|---|---|---|---|
+| Dummy (always the average) | 0.265 | 0.500 | 0.195 | 0.000 | 0.419 |
+| **Logistic regression** | **0.673** | **0.851** | **0.133** | 0.598 | 0.634 |
+| Random forest | 0.663 | 0.848 | 0.135 | 0.571 | 0.634 |
+| Gradient boosting | 0.670 | 0.850 | 0.134 | 0.589 | 0.634 |
+
+The rule is to take the simplest model within one standard error of the best PR AUC.
+Logistic regression also has the best score outright, but the three real models are
+close. It is chosen because it is as good, simpler and easier to explain. The features
+were chosen partly for linear models on these same rows, which may favour it slightly.
+
+**Class imbalance.** 27% of customers churn. `class_weight="balanced"` did not improve
+PR AUC or the F1 at a tuned threshold for any model, and it made the probabilities worse
+(Brier 0.133 to 0.162 for logistic regression). The app shows a probability, so the
+final model is unweighted and imbalance is handled by the threshold.
+
+**Decision threshold.** Cross-validated on the training rows:
+
+| Flag at or above | Customers flagged | Precision | Recall | F1 |
+|---|---|---|---|---|
+| 0.20 | 48% | 0.478 | 0.872 | 0.617 |
+| **0.30** | 37% | 0.544 | 0.759 | 0.633 |
+| 0.40 | 28% | 0.612 | 0.647 | 0.629 |
+| 0.50 | 21% | 0.679 | 0.530 | 0.596 |
+
+F1 is nearly flat from 0.3 to 0.4, so 0.30 is chosen to catch more churners. It suits a
+case where missing a churner costs a bit over twice as much as contacting someone who
+would have stayed. With real costs, use wasted contact cost / (wasted contact cost +
+missed churner cost). It is stored as `decision_threshold` in `model/metadata.json`; the
+app does not use it yet.
+
+**Held-out result.** `python train_final.py` fits the chosen model on the training rows
+and scores the 1,409 held-out customers: PR AUC 0.663 (95% interval 0.613 to 0.714), ROC
+AUC 0.848 (0.827 to 0.869), Brier 0.135. At 0.30 it flags 38% of customers, with
+precision 0.542 and recall 0.773. The model and threshold were fixed before this step.
+The earlier placeholder was scored on the same rows, so they were not completely unseen
+by the project.
+
+## Swap in another model
+
+`train_final.py` writes these three files in `model/`. The app code should not need to change.
 
 - `model.joblib`: a fitted scikit-learn pipeline with `predict_proba`, where class 1 is
   churn. It takes raw columns and does its own encoding and scaling. If it uses custom
@@ -99,11 +144,11 @@ a repository under the Apache 2.0 licence.
 
 ## Choices to review
 
-- The placeholder ignores monthly and total charges. A bill is almost fixed by the
+- The model ignores monthly and total charges. A bill is almost fixed by the
   services, so the linear model wrongly suggested that higher bills lower churn. Leaving
-  them out did not change ROC AUC (0.839) or PR AUC (0.63) on the test split.
+  them out did not lower the scores.
 - Gender and senior status are inputs because they are in the dataset. Decide whether
-  they belong in the final model.
+  they should stay.
 - Factors compare the prediction with the same customer given other customers' values,
   one detail at a time. This works with any model. The effects do not add up to the
   probability and do not show cause.

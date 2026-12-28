@@ -1,0 +1,8 @@
+model,class_weight,pr_auc,pr_auc_sd,roc_auc,brier,precision,recall,f1,tuned_threshold,f1_tuned,precision_tuned,recall_tuned
+Dummy,none,0.265,0.0,0.5,0.195,0.0,0.0,0.0,0.265,0.419,0.265,1.0
+Logistic regression,none,0.673,0.017,0.851,0.133,0.673,0.539,0.598,0.312,0.634,0.554,0.746
+Logistic regression,balanced,0.672,0.016,0.85,0.162,0.523,0.802,0.633,0.564,0.634,0.557,0.74
+Random forest,none,0.663,0.02,0.848,0.135,0.672,0.498,0.571,0.327,0.634,0.559,0.737
+Random forest,balanced,0.663,0.021,0.848,0.161,0.527,0.799,0.635,0.555,0.634,0.559,0.735
+Gradient boosting,none,0.67,0.017,0.85,0.134,0.669,0.527,0.589,0.316,0.634,0.553,0.748
+Gradient boosting,balanced,0.668,0.019,0.849,0.162,0.522,0.809,0.634,0.572,0.632,0.557,0.736
