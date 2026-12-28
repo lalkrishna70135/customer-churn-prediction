@@ -49,6 +49,42 @@ Steps checked on 28 December 2026 against the
 [deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and
 [sharing](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app) docs.
 
+## Feature engineering
+
+`churn_features.py` turns the raw columns into model inputs. It goes inside the model
+pipeline, so each cross-validation fold learns its encoding and scaling from its own
+training rows only.
+
+```python
+model = make_pipeline(make_features("linear"), LogisticRegression())  # or "tree"
+model.fit(X_train[input_columns()], y_train)
+```
+
+It merges the repeated "No internet service" and "No phone service" categories,
+one-hot encodes, scales numbers for linear models, and adds these features. Churn rates
+are from the 5,634 training rows.
+
+| Feature | Used by | Reason |
+|---|---|---|
+| `log_tenure` | linear | Churn drops fast, then levels off: 55% in months 0 to 3, 40% in months 4 to 12, 10% after four years. |
+| `first_year_monthly` | both | 51% of month-to-month customers in their first 12 months churn, against 9% on one-year contracts. |
+| `protection_count` | tree | Among internet customers, churn falls from 57% with no protection add-ons to 5% with all four. |
+
+Effect on the training rows (5-fold cross-validation, repeated twice), compared with
+plain one-hot encoding plus tenure:
+
+| Model | ROC AUC | PR AUC |
+|---|---|---|
+| Logistic regression | 0.844 to 0.850 | 0.658 to 0.672 |
+| Gradient boosting | 0.847 to 0.847 | 0.665 to 0.665 |
+
+The gain is for linear models and comes almost entirely from `log_tenure`. Boosted trees
+already find these patterns. The features were chosen on these same rows, so treat the
+gain as slightly optimistic.
+
+`MonthlyCharges` is off by default (`include_charges=True` adds it) and brought no gain.
+`TotalCharges` is not used, because the app can only estimate it.
+
 ## Swap in the final model
 
 Replace three files in `model/`. The app code should not need to change.
